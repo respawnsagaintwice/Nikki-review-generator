@@ -36,6 +36,10 @@ export const CharacterAvatar: React.FC<CharacterAvatarProps> = ({
 
   const currentImageUrl = getPoseImageUrl();
   const showCustomImage = currentImageUrl && !imgError;
+  const isLargeMascot = currentImageUrl?.includes('/5.png');
+  const containerSizeClass = isLargeMascot
+    ? 'relative w-64 h-72 sm:w-72 sm:h-80 flex items-center justify-center shrink-0 select-none'
+    : 'relative w-48 h-56 sm:w-56 sm:h-64 flex items-center justify-center shrink-0 select-none';
 
   return (
     <div className={`relative flex flex-col items-center justify-center ${className}`}>
@@ -68,14 +72,14 @@ export const CharacterAvatar: React.FC<CharacterAvatarProps> = ({
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: -10 }}
         transition={{ duration: 0.35, ease: 'easeOut' }}
-        className="relative w-48 h-56 sm:w-56 sm:h-64 flex items-center justify-center shrink-0 select-none"
+        className={containerSizeClass}
       >
         {showCustomImage ? (
           <img
             src={currentImageUrl}
             alt={`Mascot ${pose}`}
             onError={() => setImgError(true)}
-            className="max-w-full max-h-full object-contain filter drop-shadow-[4px_4px_0px_rgba(0,0,0,0.15)]"
+            className={`max-w-full max-h-full object-contain filter drop-shadow-[4px_4px_0px_rgba(0,0,0,0.15)] ${isLargeMascot ? 'relative translate-y-2' : ''}`}
           />
         ) : (
           /* SVG Vector Mascot Fallback */
