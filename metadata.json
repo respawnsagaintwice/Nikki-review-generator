@@ -1,0 +1,6 @@
+{
+  "name": "LocalPulse Google Reviews AI Engine",
+  "description": "AI-powered Google Reviews recommendation & comment generator for local businesses. Features sentiment analysis, SEO-optimized responses, review trend analytics dashboard, and automated response scheduling.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
