@@ -52,106 +52,86 @@ export const NeubrutalistReviewGenerator: React.FC<NeubrutalistReviewGeneratorPr
     setLoading(true);
     setCopiedIndex(null);
 
-    try {
-      const res = await fetch('/api/generate-diner-review', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          rating,
-          selectedTags,
-          customNote,
-        }),
-      });
+    const fallbackReviews = rating >= 4 ? [
+      {
+        id: 'opt_1',
+        styleTitle: '⚡ Fast & Enthusiastic',
+        badge: 'Short & Punchy',
+        text: `Absolutely outstanding experience at ${businessConfig.name}! The ${
+          selectedTags.join(' and ') || 'food and service'
+        } was phenomenal. Highly recommended!`,
+        tone: 'Enthusiastic',
+      },
+      {
+        id: 'opt_2',
+        styleTitle: '⭐ Detailed Praise',
+        badge: 'High Quality',
+        text: `Visited ${businessConfig.name} today and was super impressed. The atmosphere was cozy, and the ${
+          selectedTags[0] || 'dishes'
+        } exceeded expectations. Friendly staff and fast service!`,
+        tone: 'Warm & Descriptive',
+      },
+      {
+        id: 'opt_3',
+        styleTitle: '📍 Local Gem',
+        badge: 'Top Recommendation',
+        text: `If you are looking for the best ${businessConfig.category.toLowerCase()} in town, ${
+          businessConfig.name
+        } is a must-visit! Top tier quality and wonderful hospitality.`,
+        tone: 'Authentic Foodie',
+      },
+    ] : rating === 3 ? [
+      {
+        id: 'opt_1',
+        styleTitle: '⚖️ Honest Feedback',
+        badge: 'Short & Balanced',
+        text: `The experience at ${businessConfig.name} was okay. The ${
+          selectedTags[0] || 'food'
+        } was decent, but the service could have been better.`,
+        tone: 'Fair & Measured',
+      },
+      {
+        id: 'opt_2',
+        styleTitle: '🔍 Balanced Review',
+        badge: 'Detailed Feedback',
+        text: `There were some good parts to the visit, but the slow service and inconsistent dishes left me underwhelmed. With a few fixes, this could be a much better spot.`,
+        tone: 'Balanced & Constructive',
+      },
+      {
+        id: 'opt_3',
+        styleTitle: '📍 Local Reality Check',
+        badge: 'Candid Local View',
+        text: `This spot has potential, but the visit at ${businessConfig.name} felt uneven. The atmosphere is nice, yet the overall experience didn't fully deliver.`,
+        tone: 'Candid & Practical',
+      },
+    ] : [
+      {
+        id: 'opt_1',
+        styleTitle: '⚠️ Real & Critical',
+        badge: 'Short & Honest',
+        text: `My visit to ${businessConfig.name} was disappointing. The ${
+          selectedTags[0] || 'service'
+        } was poor and the experience did not live up to expectations.`,
+        tone: 'Direct & Critical',
+      },
+      {
+        id: 'opt_2',
+        styleTitle: '🔍 Detailed Critique',
+        badge: 'What Went Wrong',
+        text: `The food at ${businessConfig.name} lacked flavor and the service was slow and inattentive. Overall, this felt like a one-star experience rather than something I'd recommend.`,
+        tone: 'Critical & Honest',
+      },
+      {
+        id: 'opt_3',
+        styleTitle: '📍 Local Reality Check',
+        badge: 'Not Recommended',
+        text: `For a neighborhood spot, ${businessConfig.name} fell short. The inconsistent dishes and poor service made the visit underwhelming.`,
+        tone: 'Candid & Negative',
+      },
+    ];
 
-      const data = await res.json();
-      if (data.reviews && data.reviews.length > 0) {
-        setGeneratedReviews(data.reviews);
-      } else {
-        throw new Error('Fallback needed');
-      }
-    } catch (err) {
-      console.error(err);
-      const fallbackReviews = rating >= 4 ? [
-        {
-          id: 'opt_1',
-          styleTitle: '⚡ Fast & Enthusiastic',
-          badge: 'Short & Punchy',
-          text: `Absolutely outstanding experience at ${businessConfig.name}! The ${
-            selectedTags.join(' and ') || 'food and service'
-          } was phenomenal. Highly recommended!`,
-          tone: 'Enthusiastic',
-        },
-        {
-          id: 'opt_2',
-          styleTitle: '⭐ Detailed Praise',
-          badge: 'High Quality',
-          text: `Visited ${businessConfig.name} today and was super impressed. The atmosphere was cozy, and the ${
-            selectedTags[0] || 'dishes'
-          } exceeded expectations. Friendly staff and fast service!`,
-          tone: 'Warm & Descriptive',
-        },
-        {
-          id: 'opt_3',
-          styleTitle: '📍 Local Gem',
-          badge: 'Top Recommendation',
-          text: `If you are looking for the best ${businessConfig.category.toLowerCase()} in town, ${
-            businessConfig.name
-          } is a must-visit! Top tier quality and wonderful hospitality.`,
-          tone: 'Authentic Foodie',
-        },
-      ] : rating === 3 ? [
-        {
-          id: 'opt_1',
-          styleTitle: '⚖️ Honest Feedback',
-          badge: 'Short & Balanced',
-          text: `The experience at ${businessConfig.name} was okay. The ${
-            selectedTags[0] || 'food'
-          } was decent, but the service could have been better.`,
-          tone: 'Fair & Measured',
-        },
-        {
-          id: 'opt_2',
-          styleTitle: '🔍 Balanced Review',
-          badge: 'Detailed Feedback',
-          text: `There were some good parts to the visit, but the slow service and inconsistent dishes left me underwhelmed. With a few fixes, this could be a much better spot.`,
-          tone: 'Balanced & Constructive',
-        },
-        {
-          id: 'opt_3',
-          styleTitle: '📍 Local Reality Check',
-          badge: 'Candid Local View',
-          text: `This spot has potential, but the visit at ${businessConfig.name} felt uneven. The atmosphere is nice, yet the overall experience didn't fully deliver.`,
-          tone: 'Candid & Practical',
-        },
-      ] : [
-        {
-          id: 'opt_1',
-          styleTitle: '⚠️ Real & Critical',
-          badge: 'Short & Honest',
-          text: `My visit to ${businessConfig.name} was disappointing. The ${
-            selectedTags[0] || 'service'
-          } was poor and the experience did not live up to expectations.`,
-          tone: 'Direct & Critical',
-        },
-        {
-          id: 'opt_2',
-          styleTitle: '🔍 Detailed Critique',
-          badge: 'What Went Wrong',
-          text: `The food at ${businessConfig.name} lacked flavor and the service was slow and inattentive. Overall, this felt like a one-star experience rather than something I'd recommend.`,
-          tone: 'Critical & Honest',
-        },
-        {
-          id: 'opt_3',
-          styleTitle: '📍 Local Reality Check',
-          badge: 'Not Recommended',
-          text: `For a neighborhood spot, ${businessConfig.name} fell short. The inconsistent dishes and poor service made the visit underwhelming.`,
-          tone: 'Candid & Negative',
-        },
-      ];
-      setGeneratedReviews(fallbackReviews);
-    } finally {
-      setLoading(false);
-    }
+    setGeneratedReviews(fallbackReviews);
+    setLoading(false);
   };
 
   const handleCopyAndRedirect = (text: string, index: number) => {
